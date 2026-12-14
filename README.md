@@ -31,4 +31,4 @@ Aplikasi web 3-lapis responsif (Desktop, Tablet, dan Mobile) untuk pencatatan, p
    npm install
    npm run dev
    ```
-3. Buka **`http://localhost:5173`** di browser.
+3. Buka **`http://localhost:5173`** di browsser.
