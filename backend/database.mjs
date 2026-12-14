@@ -10,7 +10,10 @@ const __dirname = path.dirname(__filename);
 const dataDir = path.join(__dirname, 'data');
 fs.mkdirSync(dataDir, { recursive: true });
 
+// Menentukan lokasi penyimpanan database SQLite.
 const dbPath = path.join(dataDir, 'lostandfound.db');
+
+// Membuka koneksi database untuk penyimpanan data persisten.
 const db = new DatabaseSync(dbPath);
 
 // Aktifkan WAL mode dan foreign keys untuk konsistensi relasi & persistensi
