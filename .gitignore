@@ -1,8 +1,15 @@
-# Dependencies
+# Dependencies & build output
 node_modules/
+dist/
 
-# Local SQLite database & uploaded runtime files
+# Local SQLite database files
+*.db
+*.db-shm
+*.db-wal
 data/
+backend/data/
+
+# Uploaded runtime images
 uploads/*
 !uploads/.gitkeep
 

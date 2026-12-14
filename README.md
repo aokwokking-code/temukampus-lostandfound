@@ -1,34 +1,34 @@
-# TemuKampus — Sistem Informasi Lost & Found Kampus
+# TemuKampus MB ITS — Sistem Informasi Lost & Found (Departemen Manajemen Bisnis ITS)
 
-Aplikasi web responsif (Desktop, Tablet, dan Mobile) untuk pencatatan, pencarian, verifikasi klaim, dan pengelolaan barang hilang/temuan di lingkungan kampus.
+Aplikasi web 3-lapis responsif (Desktop, Tablet, dan Mobile) untuk pencatatan, pencarian, verifikasi klaim, dan pengelolaan barang hilang/temuan di lingkungan **Departemen Manajemen Bisnis (MB) ITS**.
 
-## Struktur Folder
-- `backend/` — Server Express REST API (`server.js`) dan konfigurasi database SQLite (`db.js`)
-- `frontend/` — Antarmuka web responsif (`index.html`, `styles.css`, `app.js`)
-- `uploads/` — Penyimpanan foto barang yang diunggah pengguna
-- `data/` — Database SQLite lokal (diabaikan di Git)
+## Arsitektur & Struktur Folder
+- `backend/` — Server Express REST API (`server.mjs`, port `3000`) dan basis data SQLite bawaan Node.js (`database.mjs`) dengan tabel `kategori` & `laporan` (+ `users` & `sessions`).
+- `frontend/` — Antarmuka React + Vite (`src/App.jsx`, `src/App.css`, port `5173`) yang berkomunikasi dengan backend melalui `fetch()`.
+- `uploads/` — Penyimpanan foto barang yang diunggah pengguna.
 
-## Fitur Utama
-- **Skenario A (Barang Ditemukan — `Ditemukan`)**: Pencatatan barang temuan oleh THL/warga kampus lengkap dengan lokasi temuan, posisi pengamanan, nomor WA, dan foto opsional.
-- **Skenario B (Laporan Kehilangan — `Hilang`)**: Mahasiswa dapat melaporkan kehilangan barang beserta ciri-ciri spesifik, perkiraan lokasi, dan nomor WA aktif.
-- **Pencarian & Filter Lengkap**: Filter berdasarkan kata kunci, jenis (`Ditemukan`/`Hilang`), kategori barang, dan status (`Aktif`/`Diklaim`).
-- **Autentikasi Sederhana (`Mahasiswa` & `THL/Admin`)**:
-  - **Petugas THL / Admin**: `thl1` / `thl123`
-  - **Mahasiswa**: `5025211001` / `mhs123` (atau `5025211042` / `mhs123`)
-- **Validasi Aturan Bisnis Backend**:
-  - **Koreksi & Pembatalan (`PUT` & `DELETE`)**: Hanya diizinkan selama status laporan masih `Aktif`.
-  - **Wajib Identitas & WA Pengambil (`400 Bad Request`)**: Mengubah status menjadi `Diklaim` wajib mengisi `nama_pengambil` (Nama & NRP) dan `no_wa_pengambil`.
-  - **Penguncian Riwayat (`400 Bad Request`)**: Laporan berstatus `Diklaim` otomatis terkunci (`PUT` dan `DELETE` ditolak).
-  - **Safety Net THL**: Nomor WhatsApp pengambil pada laporan `Diklaim` hanya dapat dilihat oleh akun yang login sebagai **THL/Admin**.
+## Fitur & Validasi Aturan Bisnis
+- **Skenario A (Barang Ditemukan — `Ditemukan`)**: Pencatatan barang temuan lengkap dengan `id_kategori`, `lokasi_kejadian`, `lokasi_penyimpanan`, `no_wa_pelapor`, dan foto opsional.
+- **Skenario B (Laporan Kehilangan — `Hilang`)**: Mahasiswa melapor kehilangan barang lengkap dengan ciri-ciri spesifik, perkiraan lokasi, dan nomor WA aktif.
+- **Validasi Backend (HTTP 400)**:
+  - `POST /laporan`: Menolak `jenis_laporan` selain `'Hilang'` / `'Ditemukan'`, `id_kategori` tidak valid, field wajib kosong, atau `'Ditemukan'` tanpa `lokasi_penyimpanan`.
+  - `PUT /laporan/:id`: Menolak perubahan jika status sudah `'Diklaim'`, dan menolak perubahan ke `'Diklaim'` jika `nama_pengambil` atau `nrp_pengambil` kosong.
+  - `DELETE /laporan/:id`: Menolak penghapusan jika status sudah `'Diklaim'`.
+- **Akun Demo & Safety Net THL**:
+  - **Petugas THL / Admin MB**: `thl1` / `thl123` (dapat melihat `no_wa_pengambil` pada laporan `Diklaim` sebagai jaring pengaman).
+  - **Mahasiswa MB ITS**: `5031221001` / `mhs123` (atau `5031221042` / `mhs123`).
 
 ## Cara Menjalankan di Localhost
-1. Pastikan **Node.js** (v22/v24+) sudah terpasang.
-2. Instal dependensi:
+1. **Jalankan Backend (Port 3000)**:
    ```bash
+   cd backend
    npm install
-   ```
-3. Jalankan server:
-   ```bash
    npm start
    ```
-4. Buka browser dan akses `http://localhost:3000`.
+2. **Jalankan Frontend React + Vite (Port 5173)** di terminal terpisah:
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+3. Buka **`http://localhost:5173`** di browser.
