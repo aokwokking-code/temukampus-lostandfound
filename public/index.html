@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TemuKampus — Sistem Informasi Lost &amp; Found Kampus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Top Navigation (Desktop & Mobile) -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brandHome" role="button" tabindex="0">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+            <path d="M11 8v6"></path>
+            <path d="M8 11h6"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">TemuKampus</span>
+          <span class="brand-subtitle">Lost &amp; Found Kampus</span>
+        </div>
+      </div>
+
+      <div class="topbar-search desktop-only">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input
+          type="search"
+          id="desktopSearchInput"
+          placeholder="Cari nama barang, lokasi, ciri, atau NRP..."
+          aria-label="Cari laporan barang"
+        />
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-primary desktop-only" id="btnNewReportTop">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path d="M12 5v14M5 12h14"></path>
+          </svg>
+          Buat Laporan
+        </button>
+
+        <div id="authArea" class="auth-area">
+          <!-- Rendered dynamically by JS -->
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Responsive Shell -->
+  <div class="app-shell">
+    <!-- Desktop Sidebar Filters -->
+    <aside class="sidebar desktop-only" aria-label="Filter dan Panduan">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Filter Laporan</h2>
+          <button type="button" class="btn-link" id="btnResetFiltersDesktop">Reset</button>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Jenis Laporan</label>
+          <div class="segmented" id="desktopJenisFilter">
+            <button type="button" class="seg-btn active" data-jenis="">Semua</button>
+            <button type="button" class="seg-btn" data-jenis="Ditemukan">Ditemukan</button>
+            <button type="button" class="seg-btn" data-jenis="Hilang">Hilang</button>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Status</label>
+          <div class="segmented" id="desktopStatusFilter">
+            <button type="button" class="seg-btn active" data-status="">Semua</button>
+            <button type="button" class="seg-btn" data-status="Aktif">Aktif</button>
+            <button type="button" class="seg-btn" data-status="Diklaim">Diklaim</button>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label" for="desktopKategoriSelect">Kategori Barang</label>
+          <select id="desktopKategoriSelect" class="input-select">
+            <option value="Semua">Semua Kategori</option>
+            <option value="Elektronik">Elektronik</option>
+            <option value="Perlengkapan Minum/Makan">Perlengkapan Minum/Makan</option>
+            <option value="Kartu &amp; Dokumen">Kartu &amp; Dokumen</option>
+            <option value="Aksesoris &amp; Pakaian">Aksesoris &amp; Pakaian</option>
+            <option value="Alat Tulis &amp; Buku">Alat Tulis &amp; Buku</option>
+            <option value="Kunci">Kunci</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="panel info-panel">
+        <h3>Alur Layanan Kampus</h3>
+        <ul class="guide-list">
+          <li>
+            <strong>Skenario A (Temuan):</strong> THL/warga mencatat barang temuan &amp; posisi diamankan. Pemilik datang verifikasi ciri &amp; mengisi Nama + NRP saat klaim.
+          </li>
+          <li>
+            <strong>Skenario B (Hilang):</strong> Mahasiswa melapor barang hilang &amp; nomor WA aktif agar penemu dapat menghubungi langsung.
+          </li>
+          <li>
+            <strong>Kunci Riwayat:</strong> Laporan berstatus <em>Diklaim</em> terkunci otomatis dan tidak bisa diubah atau dihapus.
+          </li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Mobile Search & Quick Filter Bar -->
+      <section class="mobile-controls mobile-only" aria-label="Pencarian Mobile">
+        <div class="mobile-search-row">
+          <div class="search-box-mobile">
+            <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input
+              type="search"
+              id="mobileSearchInput"
+              placeholder="Cari barang, lokasi, atau NRP..."
+              aria-label="Cari laporan barang"
+            />
+          </div>
+          <button type="button" class="btn btn-outline icon-btn" id="btnOpenMobileFilter" aria-label="Buka Filter">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+            </svg>
+          </button>
+        </div>
+
+        <div class="chip-scroll" id="mobileQuickChips">
+          <button type="button" class="chip active" data-filter-type="all">Semua</button>
+          <button type="button" class="chip" data-filter-type="status" data-value="Aktif">Status Aktif</button>
+          <button type="button" class="chip" data-filter-type="jenis" data-value="Ditemukan">Ditemukan</button>
+          <button type="button" class="chip" data-filter-type="jenis" data-value="Hilang">Hilang</button>
+          <button type="button" class="chip" data-filter-type="status" data-value="Diklaim">Diklaim</button>
+        </div>
+      </section>
+
+      <!-- Stats Overview -->
+      <section class="stats-grid" aria-label="Ringkasan Statistik">
+        <div class="stat-card">
+          <span class="stat-label">Laporan Aktif</span>
+          <strong class="stat-value" id="statAktif">0</strong>
+          <span class="stat-hint">Menunggu pemilik/penemu</span>
+        </div>
+        <div class="stat-card stat-found">
+          <span class="stat-label">Temuan Aktif</span>
+          <strong class="stat-value" id="statDitemukan">0</strong>
+          <span class="stat-hint">Diamankan di kampus</span>
+        </div>
+        <div class="stat-card stat-lost">
+          <span class="stat-label">Hilang Aktif</span>
+          <strong class="stat-value" id="statHilang">0</strong>
+          <span class="stat-hint">Dicari mahasiswa</span>
+        </div>
+        <div class="stat-card stat-claimed">
+          <span class="stat-label">Sudah Diklaim</span>
+          <strong class="stat-value" id="statDiklaim">0</strong>
+          <span class="stat-hint">Riwayat terkunci</span>
+        </div>
+      </section>
+
+      <!-- Content Toolbar -->
+      <section class="content-toolbar">
+        <div class="toolbar-left">
+          <h1 class="section-title">Daftar Laporan Barang</h1>
+          <span class="result-count" id="resultCount">Memuat data...</span>
+        </div>
+
+        <div class="toolbar-right">
+          <div class="view-toggle desktop-only" role="group" aria-label="Mode Tampilan">
+            <button type="button" class="view-btn active" data-view="grid" id="btnViewGrid" title="Tampilan Kartu">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="14" y="14" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+              </svg>
+              Kartu
+            </button>
+            <button type="button" class="view-btn" data-view="table" id="btnViewTable" title="Tampilan Tabel">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="8" y1="6" x2="21" y2="6"></line>
+                <line x1="8" y1="12" x2="21" y2="12"></line>
+                <line x1="8" y1="18" x2="21" y2="18"></line>
+                <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                <line x1="3" y1="18" x2="3.01" y2="18"></line>
+              </svg>
+              Tabel
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Active Filter Banner -->
+      <div id="activeFilterSummary" class="active-filters hidden"></div>
+
+      <!-- Reports List / Grid / Table -->
+      <section id="reportsContainer" class="reports-grid" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-nav mobile-only" aria-label="Navigasi Utama Mobile">
+    <button type="button" class="nav-item active" data-nav="all">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+      </svg>
+      <span>Beranda</span>
+    </button>
+    <button type="button" class="nav-item" data-nav="Ditemukan">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+      </svg>
+      <span>Temuan</span>
+    </button>
+    <button type="button" class="nav-item nav-fab" id="btnNewReportMobile" aria-label="Buat Laporan Baru">
+      <span class="fab-circle">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M12 5v14M5 12h14"></path>
+        </svg>
+      </span>
+      <span>Lapor</span>
+    </button>
+    <button type="button" class="nav-item" data-nav="Hilang">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </svg>
+      <span>Hilang</span>
+    </button>
+    <button type="button" class="nav-item" id="btnAccountMobile">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+        <circle cx="12" cy="7" r="4"></circle>
+      </svg>
+      <span id="mobileAccountLabel">Akun</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal Auth (Login / Register / Demo Accounts) -->
+  <div class="modal-backdrop hidden" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 id="authModalTitle">Masuk ke TemuKampus</h2>
+        <button type="button" class="modal-close" data-close-modal="authModal" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="tabs">
+          <button type="button" class="tab-btn active" data-auth-tab="login">Masuk</button>
+          <button type="button" class="tab-btn" data-auth-tab="register">Daftar Akun</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm" class="stack-form">
+          <div class="demo-box">
+            <span class="demo-title">Akun Demo Cepat (Untuk Pengujian):</span>
+            <div class="demo-buttons">
+              <button type="button" class="btn btn-sm btn-outline" id="btnDemoTHL">
+                Petugas THL / Admin
+              </button>
+              <button type="button" class="btn btn-sm btn-outline" id="btnDemoMhs">
+                Mahasiswa (Naufal)
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="loginUsername">Username / NRP</label>
+            <input type="text" id="loginUsername" required placeholder="Contoh: thl1 atau 5025211001" />
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" required placeholder="Masukkan password" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Masuk</button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="registerForm" class="stack-form hidden">
+          <div class="form-group">
+            <label for="regRole">Peran Akun</label>
+            <select id="regRole" class="input-select">
+              <option value="mahasiswa">Mahasiswa</option>
+              <option value="thl">THL / Admin Kampus</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="regNama">Nama Lengkap</label>
+            <input type="text" id="regNama" required placeholder="Nama lengkap Anda" />
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="regIdentitas">NRP / ID Petugas</label>
+              <input type="text" id="regIdentitas" required placeholder="5025211xxx / THL-xx" />
+            </div>
+            <div class="form-group">
+              <label for="regUsername">Username Login</label>
+              <input type="text" id="regUsername" required placeholder="NRP atau username" />
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="regWa">Nomor WhatsApp</label>
+              <input type="text" id="regWa" required placeholder="0812xxxxxxxx" />
+            </div>
+            <div class="form-group">
+              <label for="regPassword">Password</label>
+              <input type="password" id="regPassword" required minlength="4" placeholder="Min. 4 karakter" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Daftar &amp; Masuk</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Form Laporan (Buat / Edit) -->
+  <div class="modal-backdrop hidden" id="reportFormModal" role="dialog" aria-modal="true" aria-labelledby="reportFormTitle">
+    <div class="modal modal-md">
+      <div class="modal-header">
+        <h2 id="reportFormTitle">Buat Laporan Baru</h2>
+        <button type="button" class="modal-close" data-close-modal="reportFormModal" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="reportForm" class="modal-body stack-form">
+        <input type="hidden" id="formReportId" />
+
+        <div class="form-group">
+          <label>Jenis Laporan</label>
+          <div class="radio-cards">
+            <label class="radio-card">
+              <input type="radio" name="jenis" value="Ditemukan" checked />
+              <div class="radio-card-body">
+                <strong>Barang Ditemukan</strong>
+                <span>Skenario A — THL / Warga menemukan barang tertinggal</span>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="jenis" value="Hilang" />
+              <div class="radio-card-body">
+                <strong>Barang Hilang</strong>
+                <span>Skenario B — Mahasiswa melapor kehilangan barang</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="formNamaBarang">Nama Barang <span class="req">*</span></label>
+            <input type="text" id="formNamaBarang" required placeholder="Contoh: Tumbler / Charger Laptop" />
+          </div>
+          <div class="form-group">
+            <label for="formKategori">Kategori <span class="req">*</span></label>
+            <select id="formKategori" class="input-select" required>
+              <option value="Elektronik">Elektronik</option>
+              <option value="Perlengkapan Minum/Makan">Perlengkapan Minum/Makan</option>
+              <option value="Kartu &amp; Dokumen">Kartu &amp; Dokumen</option>
+              <option value="Aksesoris &amp; Pakaian">Aksesoris &amp; Pakaian</option>
+              <option value="Alat Tulis &amp; Buku">Alat Tulis &amp; Buku</option>
+              <option value="Kunci">Kunci</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="formLokasi" id="labelFormLokasi">Lokasi Temuan <span class="req">*</span></label>
+            <input type="text" id="formLokasi" required placeholder="Contoh: Ruang 204 / Kantin" />
+          </div>
+          <div class="form-group">
+            <label for="formNoWa">Nomor WhatsApp Aktif <span class="req">*</span></label>
+            <input type="text" id="formNoWa" required placeholder="Contoh: 081234567890" />
+          </div>
+        </div>
+
+        <div class="form-group" id="groupPosisiDiamankan">
+          <label for="formPosisiDiamankan">Posisi Barang Diamankan <span class="req">*</span></label>
+          <input
+            type="text"
+            id="formPosisiDiamankan"
+            placeholder="Contoh: Disimpan di Pos Satpam / Ruang THL Lantai 1"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="formDeskripsi" id="labelFormDeskripsi">Deskripsi &amp; Ciri-ciri Barang</label>
+          <textarea
+            id="formDeskripsi"
+            rows="3"
+            placeholder="Jelaskan warna, merek, stiker, atau ciri spesifik lainnya..."
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="formFoto">Foto Barang (Opsional, JPG/PNG/WEBP maks. 5MB)</label>
+          <div class="upload-box">
+            <input type="file" id="formFoto" accept="image/jpeg,image/png,image/webp,image/gif" />
+            <div id="photoPreviewWrap" class="photo-preview-wrap hidden">
+              <img id="photoPreviewImg" src="" alt="Preview foto barang" />
+              <button type="button" class="btn btn-sm btn-danger-outline" id="btnRemovePhoto">Hapus Foto</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer-inline">
+          <button type="button" class="btn btn-outline" data-close-modal="reportFormModal">Batal</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitReport">Simpan Laporan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Detail & Verifikasi Klaim -->
+  <div class="modal-backdrop hidden" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div class="detail-header-badges" id="detailBadges"></div>
+        <button type="button" class="modal-close" data-close-modal="detailModal" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body" id="detailBody">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Filter Mobile -->
+  <div class="modal-backdrop hidden" id="mobileFilterModal" role="dialog" aria-modal="true" aria-labelledby="mobileFilterTitle">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 id="mobileFilterTitle">Filter Laporan</h2>
+        <button type="button" class="modal-close" data-close-modal="mobileFilterModal" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body stack-form">
+        <div class="form-group">
+          <label for="mobileJenisSelect">Jenis Laporan</label>
+          <select id="mobileJenisSelect" class="input-select">
+            <option value="">Semua Jenis</option>
+            <option value="Ditemukan">Barang Ditemukan</option>
+            <option value="Hilang">Barang Hilang</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="mobileStatusSelect">Status</label>
+          <select id="mobileStatusSelect" class="input-select">
+            <option value="">Semua Status</option>
+            <option value="Aktif">Aktif</option>
+            <option value="Diklaim">Diklaim (Terkunci)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="mobileKategoriSelect">Kategori</label>
+          <select id="mobileKategoriSelect" class="input-select">
+            <option value="Semua">Semua Kategori</option>
+            <option value="Elektronik">Elektronik</option>
+            <option value="Perlengkapan Minum/Makan">Perlengkapan Minum/Makan</option>
+            <option value="Kartu &amp; Dokumen">Kartu &amp; Dokumen</option>
+            <option value="Aksesoris &amp; Pakaian">Aksesoris &amp; Pakaian</option>
+            <option value="Alat Tulis &amp; Buku">Alat Tulis &amp; Buku</option>
+            <option value="Kunci">Kunci</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+        <div class="modal-footer-inline">
+          <button type="button" class="btn btn-outline" id="btnResetMobileFilter">Reset</button>
+          <button type="button" class="btn btn-primary" id="btnApplyMobileFilter">Terapkan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

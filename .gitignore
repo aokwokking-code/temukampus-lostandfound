@@ -1,0 +1,13 @@
+# Dependencies
+node_modules/
+
+# Local SQLite database & uploaded runtime files
+data/
+uploads/*
+!uploads/.gitkeep
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+.env
