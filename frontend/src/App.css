@@ -1539,3 +1539,321 @@ textarea {
   font-weight: 600;
   margin-bottom: 12px;
 }
+
+
+/* =========================================
+   TEMA BARU TEMUKAMPUS
+   Warna: Teal Green + Cream
+   Kode lama tetap dipertahankan
+========================================= */
+
+/* WARNA DASAR */
+:root {
+  color: #244b46;
+  background: #f5f8f3;
+}
+
+/* NAVBAR */
+.navbar {
+  background: #ffffff;
+  border-bottom: 1px solid #dce9e2;
+}
+
+.brand {
+  color: #205e54;
+}
+
+.navbar-link {
+  color: #247568;
+}
+
+/* HERO SECTION */
+.hero {
+  background: linear-gradient(120deg, #205e54, #3b9180);
+  color: #ffffff;
+}
+
+.hero-label {
+  color: #d0eee3;
+}
+
+.hero h1 span {
+  color: #f5d98b;
+}
+
+.hero p {
+  color: #e2f3ed;
+}
+
+.hero-button {
+  background: #fffdf5;
+  color: #205e54;
+}
+
+.hero-button:hover {
+  background: #f5d98b;
+}
+
+.hero-icon {
+  border-color: #a4d5c5;
+  background: #ffffff20;
+  color: #ffffff;
+}
+
+.hero-icon-dot {
+  background: #f5d98b;
+  color: #205e54;
+}
+
+/* STATISTIK */
+.stat-card {
+  background: #ffffff;
+  border-color: #e0eae3;
+}
+
+.stat-card:hover {
+  box-shadow: 0 8px 20px rgba(32, 94, 84, 0.10);
+}
+
+.stat-icon.blue {
+  background: #e0f2ec;
+  color: #247568;
+}
+
+.stat-icon.red {
+  background: #fff0ed;
+  color: #cf6258;
+}
+
+.stat-icon.green {
+  background: #e5f4e8;
+  color: #39834d;
+}
+
+.stat-icon.yellow {
+  background: #fff5d9;
+  color: #b88913;
+}
+
+.stat-card strong {
+  color: #205e54;
+}
+
+/* JUDUL DAN SECTION */
+.section-label {
+  color: #3b9180;
+}
+
+.section-heading h2 {
+  color: #244b46;
+}
+
+/* TOMBOL REFRESH */
+.refresh-button,
+.retry-button {
+  border-color: #c8ded5;
+  background: #ffffff;
+  color: #247568;
+}
+
+.refresh-button:hover,
+.retry-button:hover {
+  background: #e8f5ef;
+  border-color: #3b9180;
+}
+
+/* FILTER DAN PENCARIAN */
+.filter-panel {
+  background: #ffffff;
+  border-color: #e0eae3;
+  box-shadow: 0 4px 14px rgba(32, 94, 84, 0.04);
+}
+
+.search-box {
+  border-color: #d5e4dc;
+  color: #64847a;
+}
+
+.search-box:focus-within {
+  border-color: #3b9180;
+  box-shadow: 0 0 0 3px rgba(59, 145, 128, 0.12);
+}
+
+.search-box input {
+  color: #244b46;
+}
+
+.filter-selects select {
+  border-color: #d5e4dc;
+  color: #466b61;
+}
+
+.filter-selects select:focus {
+  border-color: #3b9180;
+}
+
+/* KARTU LAPORAN */
+.report-card {
+  background: #ffffff;
+  border-color: #e0eae3;
+}
+
+.report-card:hover {
+  border-color: #a9d4c5;
+  box-shadow: 0 10px 28px rgba(32, 94, 84, 0.10);
+}
+
+.report-card h3 {
+  color: #244b46;
+}
+
+.report-category {
+  color: #64847a;
+}
+
+.report-description {
+  color: #71877f;
+}
+
+.report-location {
+  color: #526f65;
+}
+
+.report-card-footer {
+  border-top-color: #e8f0eb;
+  color: #81968d;
+}
+
+/* BADGE JENIS LAPORAN */
+.type-badge.lost {
+  background: #fff0ed;
+  color: #c6534b;
+}
+
+.type-badge.found {
+  background: #e4f4eb;
+  color: #348052;
+}
+
+/* BADGE STATUS */
+.status-badge.active {
+  background: #e0f2ec;
+  color: #247568;
+}
+
+.status-badge.claimed {
+  background: #f0eafa;
+  color: #7950a5;
+}
+
+/* TOMBOL DETAIL */
+.detail-button {
+  border-color: #c8ded5;
+  background: #eaf5ef;
+  color: #247568;
+}
+
+.detail-button:hover {
+  background: #d8ede3;
+}
+
+/* TOMBOL TAMBAH LAPORAN */
+.add-report-button {
+  border-color: #247568;
+  background: #247568;
+  color: #ffffff;
+}
+
+.add-report-button:hover {
+  background: #205e54;
+}
+
+/* FORM */
+.form-modal {
+  background: #fffdf8;
+}
+
+.form-header {
+  border-bottom-color: #e0eae3;
+}
+
+.form-header h2 {
+  color: #244b46;
+}
+
+.form-group label {
+  color: #244b46;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  border-color: #d5e4dc;
+  color: #244b46;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: #3b9180;
+  box-shadow: 0 0 0 3px rgba(59, 145, 128, 0.12);
+}
+
+/* TOMBOL SIMPAN */
+.form-submit {
+  border-color: #247568;
+  background: #247568;
+  color: #ffffff;
+}
+
+.form-submit:hover {
+  background: #205e54;
+}
+
+/* TOMBOL BATAL */
+.form-cancel {
+  border-color: #d5e4dc;
+  background: #ffffff;
+  color: #526f65;
+}
+
+/* FOOTER */
+.footer {
+  background: #205e54;
+  color: #ffffff;
+}
+
+.footer span {
+  color: #d0eee3;
+}
+
+/* TOMBOL HAPUS */
+.delete-button {
+  border-color: #f0cccc;
+  background: #fff3f1;
+  color: #c6534b;
+}
+
+.delete-button:hover {
+  background: #c6534b;
+  color: #ffffff;
+  border-color: #c6534b;
+}
+
+/* PESAN KOSONG DAN ERROR */
+.message-state {
+  color: #71877f;
+}
+
+.message-state h3 {
+  color: #244b46;
+}
+
+.error-state {
+  color: #c6534b;
+}
+
+/* OVERLAY FORM */
+.form-overlay {
+  background: rgba(25, 65, 57, 0.60);
+}
