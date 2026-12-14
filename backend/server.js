@@ -8,13 +8,14 @@ const { db, hashPassword, verifyPassword } = require('./db');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-const uploadsDir = path.join(__dirname, 'uploads');
+const uploadsDir = path.join(__dirname, '..', 'uploads');
+const frontendDir = path.join(__dirname, '..', 'frontend');
 fs.mkdirSync(uploadsDir, { recursive: true });
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use('/uploads', express.static(uploadsDir));
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(frontendDir));
 
 // Configure multer for optional photo uploads
 const storage = multer.diskStorage({
@@ -118,7 +119,7 @@ function createSession(userId, res) {
 
 function removeUploadedFile(fotoUrl) {
   if (!fotoUrl || !fotoUrl.startsWith('/uploads/')) return;
-  const filePath = path.join(__dirname, fotoUrl);
+  const filePath = path.join(__dirname, '..', fotoUrl.replace(/^\/+/, ''));
   if (fs.existsSync(filePath)) {
     fs.unlink(filePath, () => {});
   }
@@ -611,7 +612,7 @@ app.delete('/laporan/:id', requireAuth, (req, res) => {
 
 // Fallback ke index.html untuk route halaman non-API
 app.get('/', (_req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  res.sendFile(path.join(frontendDir, 'index.html'));
 });
 
 app.listen(PORT, () => {

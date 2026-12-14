@@ -2,6 +2,12 @@
 
 Aplikasi web responsif (Desktop, Tablet, dan Mobile) untuk pencatatan, pencarian, verifikasi klaim, dan pengelolaan barang hilang/temuan di lingkungan kampus.
 
+## Struktur Folder
+- `backend/` — Server Express REST API (`server.js`) dan konfigurasi database SQLite (`db.js`)
+- `frontend/` — Antarmuka web responsif (`index.html`, `styles.css`, `app.js`)
+- `uploads/` — Penyimpanan foto barang yang diunggah pengguna
+- `data/` — Database SQLite lokal (diabaikan di Git)
+
 ## Fitur Utama
 - **Skenario A (Barang Ditemukan — `Ditemukan`)**: Pencatatan barang temuan oleh THL/warga kampus lengkap dengan lokasi temuan, posisi pengamanan, nomor WA, dan foto opsional.
 - **Skenario B (Laporan Kehilangan — `Hilang`)**: Mahasiswa dapat melaporkan kehilangan barang beserta ciri-ciri spesifik, perkiraan lokasi, dan nomor WA aktif.

@@ -2,10 +2,10 @@
   "name": "campus-lost-and-found",
   "version": "1.0.0",
   "description": "Sistem Informasi Lost & Found Kampus berbasis Express, SQLite, dan HTML/CSS/JS Responsive",
-  "main": "server.js",
+  "main": "backend/server.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js"
+    "start": "node backend/server.js",
+    "dev": "node --watch backend/server.js"
   },
   "dependencies": {
     "express": "^4.21.2",
