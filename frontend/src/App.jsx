@@ -234,6 +234,17 @@ export default function App() {
     setFilters({ jenis_laporan: '', status: '', id_kategori: '', search: '' });
   }
 
+  function toggleStatFilter(nextJenis, nextStatus) {
+    setFilters((prev) => {
+      const isSame = prev.jenis_laporan === nextJenis && prev.status === nextStatus;
+      return {
+        ...prev,
+        jenis_laporan: isSame ? '' : nextJenis,
+        status: isSame ? '' : nextStatus,
+      };
+    });
+  }
+
   // ==================== AUTH HANDLERS ====================
   function openAuthModal(tab = 'login') {
     setAuthTab(tab);
@@ -259,17 +270,22 @@ export default function App() {
     }
     setUser(res.user);
     setAuthModalOpen(false);
-    showToast(`Selamat datang, ${res.user.nama}!`, 'success');
+    showToast(`Selamat datang di MB Found, ${res.user.nama}!`, 'success');
     fetchReports();
   }
 
   async function handleRegister(e) {
     e.preventDefault();
     setAuthError('');
+    const cleanIdentitas = registerForm.identitas.trim();
     const res = await apiFetch('/api/auth/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(registerForm),
+      body: JSON.stringify({
+        ...registerForm,
+        identitas: cleanIdentitas,
+        username: cleanIdentitas,
+      }),
     });
     if (!res.ok) {
       const msg = res.message || 'Registrasi gagal.';
@@ -310,6 +326,7 @@ export default function App() {
       return;
     }
 
+    const effectiveJenis = user.role === 'thl' ? 'Ditemukan' : defaultJenis;
     const defaultKategoriId = categories[0]?.id_kategori ? String(categories[0].id_kategori) : '1';
     setEditingReport(null);
     setRemoveExistingPhoto(false);
@@ -317,7 +334,7 @@ export default function App() {
     setSelectedPhotoFile(null);
     setPhotoPreviewUrl('');
     setReportForm({
-      jenis_laporan: defaultJenis,
+      jenis_laporan: effectiveJenis,
       nama_barang: '',
       id_kategori: defaultKategoriId,
       lokasi_kejadian: '',
@@ -499,27 +516,17 @@ export default function App() {
             tabIndex={0}
             onClick={resetAllFilters}
             onKeyDown={(e) => e.key === 'Enter' && resetAllFilters()}
+            title="Kembali ke beranda & reset filter"
           >
-            <div className="brand-logo" aria-hidden="true">
-              <svg
-                width="22"
-                height="22"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <circle cx="11" cy="11" r="8" />
-                <path d="m21 21-4.3-4.3" />
-                <path d="M11 8v6" />
-                <path d="M8 11h6" />
-              </svg>
-            </div>
+            <img
+              src="/logo-mb-its.png"
+              alt="Logo Departemen Manajemen Bisnis ITS"
+              className="brand-logo-img"
+            />
+            <span className="brand-divider" aria-hidden="true" />
             <div className="brand-text">
-              <span className="brand-title">TemuKampus</span>
-              <span className="brand-subtitle">Lost &amp; Found MB ITS</span>
+              <span className="brand-title">MB Found</span>
+              <span className="brand-subtitle">Manajemen Bisnis ITS</span>
             </div>
           </div>
 
@@ -577,9 +584,7 @@ export default function App() {
                 <>
                   <div className="user-pill">
                     <div
-                      className={
-                        user.role === 'thl' ? 'user-avatar role-thl' : 'user-avatar'
-                      }
+                      className={user.role === 'thl' ? 'user-avatar role-thl' : 'user-avatar'}
                     >
                       {(user.nama || 'U').trim().charAt(0).toUpperCase()}
                     </div>
@@ -605,93 +610,8 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Responsive Shell */}
+      {/* Main Single-Column Shell */}
       <div className="app-shell">
-        {/* Desktop Sidebar */}
-        <aside className="sidebar desktop-only" aria-label="Filter dan Panduan">
-          <div className="panel">
-            <div className="panel-header">
-              <h2>Filter Laporan</h2>
-              <button type="button" className="btn-link" onClick={resetAllFilters}>
-                Reset
-              </button>
-            </div>
-
-            <div className="filter-group">
-              <label className="filter-label">Jenis Laporan</label>
-              <div className="segmented">
-                {['', 'Ditemukan', 'Hilang'].map((val) => (
-                  <button
-                    key={val || 'all'}
-                    type="button"
-                    className={`seg-btn ${filters.jenis_laporan === val ? 'active' : ''}`}
-                    onClick={() => setFilters((prev) => ({ ...prev, jenis_laporan: val }))}
-                  >
-                    {val || 'Semua'}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="filter-group">
-              <label className="filter-label">Status</label>
-              <div className="segmented">
-                {['', 'Aktif', 'Diklaim'].map((val) => (
-                  <button
-                    key={val || 'all'}
-                    type="button"
-                    className={`seg-btn ${filters.status === val ? 'active' : ''}`}
-                    onClick={() => setFilters((prev) => ({ ...prev, status: val }))}
-                  >
-                    {val || 'Semua'}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="filter-group">
-              <label className="filter-label" htmlFor="desktopKategoriSelect">
-                Kategori Barang
-              </label>
-              <select
-                id="desktopKategoriSelect"
-                className="input-select"
-                value={filters.id_kategori}
-                onChange={(e) =>
-                  setFilters((prev) => ({ ...prev, id_kategori: e.target.value }))
-                }
-              >
-                <option value="">Semua Kategori</option>
-                {categories.map((cat) => (
-                  <option key={cat.id_kategori} value={String(cat.id_kategori)}>
-                    {cat.nama_kategori}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="panel info-panel">
-            <h3>Alur Layanan MB ITS</h3>
-            <ul className="guide-list">
-              <li>
-                <strong>Skenario A (Temuan):</strong> THL / warga MB ITS mencatat barang temuan &amp;
-                lokasi penyimpanan. Pemilik datang verifikasi ciri &amp; mengisi Nama + NRP saat
-                klaim.
-              </li>
-              <li>
-                <strong>Skenario B (Hilang):</strong> Mahasiswa MB ITS melapor barang hilang &amp;
-                nomor WA aktif agar penemu dapat menghubungi langsung.
-              </li>
-              <li>
-                <strong>Kunci Riwayat:</strong> Laporan berstatus <em>Diklaim</em> terkunci otomatis
-                dan tidak bisa diubah atau dihapus.
-              </li>
-            </ul>
-          </div>
-        </aside>
-
-        {/* Main Content */}
         <main className="main-content">
           {/* Mobile & Tablet Search & Quick Filter Bar */}
           <section className="mobile-controls mobile-only" aria-label="Pencarian Mobile">
@@ -742,84 +662,218 @@ export default function App() {
                 </svg>
               </button>
             </div>
+          </section>
 
-            <div className="chip-scroll">
-              <button
-                type="button"
-                className={`chip ${!filters.jenis_laporan && !filters.status ? 'active' : ''}`}
-                onClick={() => setFilters((p) => ({ ...p, jenis_laporan: '', status: '' }))}
-              >
-                Semua
-              </button>
-              <button
-                type="button"
-                className={`chip ${
-                  filters.status === 'Aktif' && !filters.jenis_laporan ? 'active' : ''
-                }`}
-                onClick={() => setFilters((p) => ({ ...p, jenis_laporan: '', status: 'Aktif' }))}
-              >
-                Status Aktif
-              </button>
-              <button
-                type="button"
-                className={`chip ${
-                  filters.jenis_laporan === 'Ditemukan' && !filters.status ? 'active' : ''
-                }`}
-                onClick={() =>
-                  setFilters((p) => ({ ...p, jenis_laporan: 'Ditemukan', status: '' }))
-                }
-              >
-                Ditemukan
-              </button>
-              <button
-                type="button"
-                className={`chip ${
-                  filters.jenis_laporan === 'Hilang' && !filters.status ? 'active' : ''
-                }`}
-                onClick={() => setFilters((p) => ({ ...p, jenis_laporan: 'Hilang', status: '' }))}
-              >
-                Hilang
-              </button>
-              <button
-                type="button"
-                className={`chip ${
-                  filters.status === 'Diklaim' && !filters.jenis_laporan ? 'active' : ''
-                }`}
-                onClick={() => setFilters((p) => ({ ...p, jenis_laporan: '', status: 'Diklaim' }))}
-              >
-                Diklaim
-              </button>
+          {/* Hero Banner — Highlight Utama Aksi Laporan (myITS Blue Style) */}
+          <section className="hero-banner" aria-label="Buat Laporan Cepat">
+            <div className="hero-pattern" aria-hidden="true">
+              <span className="hero-ring ring-1" />
+              <span className="hero-ring ring-2" />
+            </div>
+
+            <div className="hero-content">
+              <div className="hero-eyebrow">
+                <span className="hero-dot" />
+                SISTEM LOST &amp; FOUND • DEPARTEMEN MANAJEMEN BISNIS ITS
+              </div>
+              <h1 className="hero-title">Menemukan atau kehilangan barang di MB ITS?</h1>
+              <p className="hero-subtitle">
+                Segera laporkan sesuai kebutuhan Anda agar barang cepat terdata, terverifikasi oleh
+                petugas THL, dan kembali kepada pemiliknya.
+              </p>
+
+              <div className="hero-cta-group">
+                {user?.role !== 'thl' && (
+                  <button
+                    type="button"
+                    className="btn-hero btn-hero-primary"
+                    onClick={() => openCreateReportModal('Hilang')}
+                  >
+                    <svg
+                      width="19"
+                      height="19"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.3"
+                    >
+                      <circle cx="11" cy="11" r="8" />
+                      <path d="m21 21-4.3-4.3" />
+                    </svg>
+                    Lapor Kehilangan
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  className={
+                    user?.role === 'thl'
+                      ? 'btn-hero btn-hero-primary'
+                      : 'btn-hero btn-hero-secondary'
+                  }
+                  onClick={() => openCreateReportModal('Ditemukan')}
+                >
+                  <svg
+                    width="19"
+                    height="19"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.3"
+                  >
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                    <line x1="12" y1="22.08" x2="12" y2="12" />
+                  </svg>
+                  Lapor Penemuan
+                </button>
+              </div>
+            </div>
+
+            <div className="hero-steps" aria-label="Alur Singkat Pelaporan">
+              <div className="hero-step-item">
+                <span className="step-num">1</span>
+                <div>
+                  <strong>Isi Formulir</strong>
+                  <span>Catat ciri &amp; lokasi di MB ITS</span>
+                </div>
+              </div>
+              <div className="hero-step-item">
+                <span className="step-num">2</span>
+                <div>
+                  <strong>Koordinasi Cepat</strong>
+                  <span>Terhubung langsung via WhatsApp</span>
+                </div>
+              </div>
+              <div className="hero-step-item">
+                <span className="step-num">3</span>
+                <div>
+                  <strong>Verifikasi Klaim</strong>
+                  <span>Serah terima aman &amp; tercatat</span>
+                </div>
+              </div>
             </div>
           </section>
 
-          {/* Stats Overview */}
+          {/* Stats Overview (Klik untuk filter cepat, klik ulang untuk batal) */}
           <section className="stats-grid" aria-label="Ringkasan Statistik">
-            <div className="stat-card">
-              <span className="stat-label">Laporan Aktif</span>
+            <button
+              type="button"
+              className={`stat-card stat-total ${
+                filters.status === 'Aktif' && !filters.jenis_laporan ? 'is-selected' : ''
+              }`}
+              onClick={() => toggleStatFilter('', 'Aktif')}
+            >
+              <div className="stat-top">
+                <span className="stat-label">Laporan Aktif</span>
+                <span className="stat-icon icon-blue" aria-hidden="true">
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                  </svg>
+                </span>
+              </div>
               <strong className="stat-value">{stats.aktif}</strong>
               <span className="stat-hint">Menunggu pemilik/penemu</span>
-            </div>
-            <div className="stat-card stat-found">
-              <span className="stat-label">Temuan Aktif</span>
+            </button>
+
+            <button
+              type="button"
+              className={`stat-card stat-found ${
+                filters.jenis_laporan === 'Ditemukan' && filters.status === 'Aktif'
+                  ? 'is-selected'
+                  : ''
+              }`}
+              onClick={() => toggleStatFilter('Ditemukan', 'Aktif')}
+            >
+              <div className="stat-top">
+                <span className="stat-label">Temuan Aktif</span>
+                <span className="stat-icon icon-green" aria-hidden="true">
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                  >
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                    <polyline points="22 4 12 14.01 9 11.01" />
+                  </svg>
+                </span>
+              </div>
               <strong className="stat-value">{stats.ditemukan_aktif}</strong>
               <span className="stat-hint">Diamankan di MB ITS</span>
-            </div>
-            <div className="stat-card stat-lost">
-              <span className="stat-label">Hilang Aktif</span>
+            </button>
+
+            <button
+              type="button"
+              className={`stat-card stat-lost ${
+                filters.jenis_laporan === 'Hilang' && filters.status === 'Aktif'
+                  ? 'is-selected'
+                  : ''
+              }`}
+              onClick={() => toggleStatFilter('Hilang', 'Aktif')}
+            >
+              <div className="stat-top">
+                <span className="stat-label">Hilang Aktif</span>
+                <span className="stat-icon icon-amber" aria-hidden="true">
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                  >
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                  </svg>
+                </span>
+              </div>
               <strong className="stat-value">{stats.hilang_aktif}</strong>
               <span className="stat-hint">Dicari mahasiswa</span>
-            </div>
-            <div className="stat-card stat-claimed">
-              <span className="stat-label">Sudah Diklaim</span>
+            </button>
+
+            <button
+              type="button"
+              className={`stat-card stat-claimed ${
+                filters.status === 'Diklaim' && !filters.jenis_laporan ? 'is-selected' : ''
+              }`}
+              onClick={() => toggleStatFilter('', 'Diklaim')}
+            >
+              <div className="stat-top">
+                <span className="stat-label">Sudah Diklaim</span>
+                <span className="stat-icon icon-slate" aria-hidden="true">
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                  >
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                  </svg>
+                </span>
+              </div>
               <strong className="stat-value">{stats.diklaim}</strong>
               <span className="stat-hint">Riwayat terkunci</span>
-            </div>
+            </button>
           </section>
 
           {/* Toolbar */}
           <section className="content-toolbar">
             <div className="toolbar-left">
-              <h1 className="section-title">Daftar Laporan Barang MB ITS</h1>
+              <h2 className="section-title">Daftar Laporan Barang MB ITS</h2>
               <span className="result-count">Menampilkan {reports.length} laporan</span>
             </div>
 
@@ -873,6 +927,35 @@ export default function App() {
             </div>
           </section>
 
+          {/* Category Quick Filter Bar (Menggantikan Sidebar Kategori) */}
+          <section className="category-bar" aria-label="Filter Kategori Barang">
+            <button
+              type="button"
+              className={`cat-pill ${filters.id_kategori === '' ? 'active' : ''}`}
+              onClick={() => setFilters((prev) => ({ ...prev, id_kategori: '' }))}
+            >
+              Semua Kategori
+            </button>
+            {categories.map((cat) => {
+              const idStr = String(cat.id_kategori);
+              return (
+                <button
+                  key={idStr}
+                  type="button"
+                  className={`cat-pill ${filters.id_kategori === idStr ? 'active' : ''}`}
+                  onClick={() =>
+                    setFilters((prev) => ({
+                      ...prev,
+                      id_kategori: prev.id_kategori === idStr ? '' : idStr,
+                    }))
+                  }
+                >
+                  {cat.nama_kategori}
+                </button>
+              );
+            })}
+          </section>
+
           {/* Active Filters */}
           {activeFilterTags.length > 0 && (
             <div className="active-filters">
@@ -896,13 +979,24 @@ export default function App() {
                 <p>
                   Coba ubah filter kategori, status, kata kunci pencarian, atau buat laporan baru.
                 </p>
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={() => openCreateReportModal('Ditemukan')}
-                >
-                  + Buat Laporan Baru
-                </button>
+                <div className="empty-state-actions">
+                  {user?.role !== 'thl' && (
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      onClick={() => openCreateReportModal('Hilang')}
+                    >
+                      + Lapor Kehilangan
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => openCreateReportModal('Ditemukan')}
+                  >
+                    + Lapor Penemuan
+                  </button>
+                </div>
               </div>
             ) : effectiveView === 'table' ? (
               <div className="table-wrapper">
@@ -1096,16 +1190,27 @@ export default function App() {
                       href={formatWaLink(item.no_wa_pelapor)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="btn btn-sm btn-outline"
+                      className="btn btn-sm btn-wa-outline"
+                      title={`Chat WhatsApp: ${item.no_wa_pelapor}`}
                     >
-                      WA: {item.no_wa_pelapor}
+                      <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                      >
+                        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                      </svg>
+                      Chat WA
                     </a>
                     <button
                       type="button"
-                      className="btn btn-sm btn-primary"
+                      className="btn btn-sm btn-primary btn-card-main"
                       onClick={() => openDetailModal(item.id_laporan)}
                     >
-                      Detail &amp; Aksi
+                      {item.status === 'Diklaim' ? 'Lihat Riwayat' : 'Detail & Klaim'}
                     </button>
                   </div>
                 </article>
@@ -1230,7 +1335,7 @@ export default function App() {
         >
           <div className="modal modal-sm">
             <div className="modal-header">
-              <h2>Masuk ke TemuKampus MB ITS</h2>
+              <h2>Masuk ke MB Found</h2>
               <button
                 type="button"
                 className="modal-close"
@@ -1295,7 +1400,7 @@ export default function App() {
                   </div>
 
                   <div className="form-group">
-                    <label htmlFor="loginUsername">Username / NRP</label>
+                    <label htmlFor="loginUsername">NRP / ID Petugas</label>
                     <input
                       id="loginUsername"
                       type="text"
@@ -1304,7 +1409,7 @@ export default function App() {
                       onChange={(e) =>
                         setLoginForm((p) => ({ ...p, username: e.target.value }))
                       }
-                      placeholder="Contoh: thl1 atau 5031221001"
+                      placeholder="Contoh: 5056241013 atau thl1"
                     />
                   </div>
                   <div className="form-group">
@@ -1353,33 +1458,24 @@ export default function App() {
                       placeholder="Nama lengkap Anda"
                     />
                   </div>
-                  <div className="form-row-2">
-                    <div className="form-group">
-                      <label htmlFor="regIdentitas">NRP / ID Petugas</label>
-                      <input
-                        id="regIdentitas"
-                        type="text"
-                        required
-                        value={registerForm.identitas}
-                        onChange={(e) =>
-                          setRegisterForm((p) => ({ ...p, identitas: e.target.value }))
-                        }
-                        placeholder="5031221xxx / THL-MB-xx"
-                      />
-                    </div>
-                    <div className="form-group">
-                      <label htmlFor="regUsername">Username Login</label>
-                      <input
-                        id="regUsername"
-                        type="text"
-                        required
-                        value={registerForm.username}
-                        onChange={(e) =>
-                          setRegisterForm((p) => ({ ...p, username: e.target.value }))
-                        }
-                        placeholder="NRP atau username"
-                      />
-                    </div>
+                  <div className="form-group">
+                    <label htmlFor="regIdentitas">
+                      {registerForm.role === 'thl' ? 'ID Petugas THL' : 'NRP Mahasiswa'}
+                    </label>
+                    <input
+                      id="regIdentitas"
+                      type="text"
+                      required
+                      value={registerForm.identitas}
+                      onChange={(e) =>
+                        setRegisterForm((p) => ({ ...p, identitas: e.target.value }))
+                      }
+                      placeholder={
+                        registerForm.role === 'thl'
+                          ? 'Contoh: THL-MB-01'
+                          : 'Contoh: 5056241013'
+                      }
+                    />
                   </div>
                   <div className="form-row-2">
                     <div className="form-group">
@@ -1463,11 +1559,12 @@ export default function App() {
                       <span>Skenario A — THL / Warga menemukan barang tertinggal</span>
                     </div>
                   </label>
-                  <label className="radio-card">
+                  <label className={`radio-card ${user?.role === 'thl' ? 'is-disabled' : ''}`}>
                     <input
                       type="radio"
                       name="jenis_laporan"
                       value="Hilang"
+                      disabled={user?.role === 'thl'}
                       checked={reportForm.jenis_laporan === 'Hilang'}
                       onChange={(e) =>
                         setReportForm((p) => ({ ...p, jenis_laporan: e.target.value }))
@@ -1476,6 +1573,9 @@ export default function App() {
                     <div className="radio-card-body">
                       <strong>Barang Hilang</strong>
                       <span>Skenario B — Mahasiswa melapor kehilangan barang</span>
+                      {user?.role === 'thl' && (
+                        <span className="role-lock-tag">Khusus Akun Mahasiswa</span>
+                      )}
                     </div>
                   </label>
                 </div>
