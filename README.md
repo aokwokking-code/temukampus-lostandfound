@@ -1,15 +1,15 @@
-# TemuKampus MB ITS — Sistem Informasi Lost & Found (Departemen Manajemen Bisnis ITS)
+# MB Found — Sistem Informasi Lost & Found (Departemen Manajemen Bisnis ITS)
 
 Aplikasi web 3-lapis responsif (Desktop, Tablet, dan Mobile) untuk pencatatan, pencarian, verifikasi klaim, dan pengelolaan barang hilang/temuan di lingkungan **Departemen Manajemen Bisnis (MB) ITS**.
 
 ## Arsitektur & Struktur Folder
 - `backend/` — Server Express REST API (`server.mjs`, port `3000`) dan basis data SQLite bawaan Node.js (`database.mjs`) dengan tabel `kategori` & `laporan` (+ `users` & `sessions`).
-- `frontend/` — Antarmuka React + Vite (`src/App.jsx`, `src/App.css`, port `5173`) yang berkomunikasi dengan backend melalui `fetch()`.
+- `frontend/` — Antarmuka React + Vite (`index.html`, `public/` untuk aset logo MB ITS, `src/App.jsx`, `src/App.css`, port `5173`) yang berkomunikasi dengan backend melalui `fetch()`.
 - `uploads/` — Penyimpanan foto barang yang diunggah pengguna.
 
 ## Fitur & Validasi Aturan Bisnis
 - **Skenario A (Barang Ditemukan — `Ditemukan`)**: Pencatatan barang temuan lengkap dengan `id_kategori`, `lokasi_kejadian`, `lokasi_penyimpanan`, `no_wa_pelapor`, dan foto opsional.
-- **Skenario B (Laporan Kehilangan — `Hilang`)**: Mahasiswa melapor kehilangan barang lengkap dengan ciri-ciri spesifik, perkiraan lokasi, dan nomor WA aktif.
+- **Skenario B (Laporan Kehilangan — `Hilang`)**: Mahasiswa melapor kehilangan barang lengkap dengan ciri-ciri spesifik, perkiraan lokasi, dan nomor WA aktif (*Khusus Akun Mahasiswa*).
 - **Validasi Backend (HTTP 400)**:
   - `POST /laporan`: Menolak `jenis_laporan` selain `'Hilang'` / `'Ditemukan'`, `id_kategori` tidak valid, field wajib kosong, atau `'Ditemukan'` tanpa `lokasi_penyimpanan`.
   - `PUT /laporan/:id`: Menolak perubahan jika status sudah `'Diklaim'`, dan menolak perubahan ke `'Diklaim'` jika `nama_pengambil` atau `nrp_pengambil` kosong.
@@ -31,4 +31,4 @@ Aplikasi web 3-lapis responsif (Desktop, Tablet, dan Mobile) untuk pencatatan, p
    npm install
    npm run dev
    ```
-3. Buka **`http://localhost:5173`** di browsser.
+3. Buka **`http://localhost:5173`** di browser.
